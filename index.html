@@ -46,6 +46,8 @@ header .sub{opacity:.85;font-size:14px;margin:2px 0 0}
 .stat span{font-size:13px;opacity:.85}
 .timer{display:flex;align-items:center;gap:10px}
 .timer button{border-color:#fff;background:transparent;color:#fff}
+.timer .other{display:inline-flex;align-items:center;padding:8px 14px;border:2px solid #fff;border-radius:12px;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}.timer .other:hover{background:rgba(255,255,255,.15)}
+.timer{flex-wrap:wrap}
 .timer button.run{background:var(--hl);border-color:var(--hl);color:#101320}
 .timer output{font-variant-numeric:tabular-nums;font-weight:800;font-size:22px}
 nav{display:flex;gap:4px;overflow-x:auto}
@@ -233,7 +235,7 @@ dialog{border:0;border-radius:18px;padding:24px;max-width:min(520px,calc(100vw -
       <p class="sub" id="sub">Kế hoạch 28 ngày</p>
     </div>
     <div class="stats" id="stats"></div>
-    <div class="timer"><output id="clock">0:00</output><button id="tbtn" type="button">Bắt đầu học</button><button id="syncb" type="button" hidden>Đồng bộ</button></div>
+    <div class="timer"><output id="clock">0:00</output><button id="tbtn" type="button">Bắt đầu học</button><button id="syncb" type="button" hidden>Đồng bộ</button><a id="other" class="other" target="_blank" rel="noopener"></a></div>
   </div>
   <div class="wrap"><nav id="nav"></nav></div>
 </header>
@@ -1516,6 +1518,8 @@ document.addEventListener('submit',e=>{
 function alertBox(m){const f=$('#testf');if(!f)return;let p=f.querySelector('.warn');if(!p){p=document.createElement('p');p.className='warn';p.style.color='var(--bad)';f.appendChild(p)}p.textContent=m}
 
 if(WEB){document.title='Từ vựng VSTEP B1–B2';$('header h1').textContent='Từ vựng VSTEP B1–B2'}
+/* Nút chuyển qua lại giữa bản web và bản Claude */
+{const o=$('#other');o.href=WEB?'https://claude.ai/artifact/X6vVGuPPNv1in8PHQ47mNH':'https://nguyends-bka.github.io/VSTEP-web/';o.textContent=WEB?'Bản Claude (có AI) ↗':'Bản web ↗';o.title=WEB?'Mở bản đầy đủ có AI, cần đăng nhập Claude':'Mở bản web chỉ có từ vựng, không cần đăng nhập'}
 render();
 
 /* ================= ĐỒNG BỘ BẢN WEB =================
