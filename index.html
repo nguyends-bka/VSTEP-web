@@ -212,6 +212,10 @@ dialog{border:0;border-radius:18px;padding:24px;max-width:min(520px,calc(100vw -
 .q .mw{font-weight:600}.q .mw .wpos{font-size:.85em}.q .opts .wipa{font-size:14px;padding-left:1.4em}.match .opts .wipa{padding-left:0}
 .q button.sel .wipa,.q button.right .wipa,.q button.wrong .wipa,.q button.right .wpos,.q button.wrong .wpos{color:inherit}
 .q .sayi{background:var(--bg);border:2px solid var(--line)}
+.q .opt{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 10px 6px 16px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+.q .opt .ot{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}.q .opt .oen{font-size:14px;font-weight:600;padding-left:1.4em}.q .opt .oen .wipa{padding-left:0}
+.q .opt.off .ot{opacity:.55}.q .opt.right{background:var(--ok);border-color:var(--ok);color:#fff}.q .opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.q .opt.right .wipa,.q .opt.wrong .wipa,.q .opt.right .wpos,.q .opt.wrong .wpos{color:inherit}.q .opt.right .sayi,.q .opt.wrong .sayi{background:rgba(255,255,255,.22);border-color:transparent;color:#fff}
 .flash .sayi{background:rgba(255,255,255,.2);color:#fff;width:46px;min-height:46px}
 .flash .wipa{color:var(--hl);font-size:19px}
 .gbar{height:6px;margin:-8px 0 18px}
@@ -1311,7 +1315,10 @@ function vActivity(u){
   if(gk()==='mc'||gk()==='lis'){
     const q=G.qs[G.i],ev=gk()==='mc'&&q.dir==='ev';
     const prompt=gk()==='lis'?`<button class="hl" data-act="g-play" style="min-height:90px;width:100%;font-size:20px">Nghe lại</button><p>Bạn vừa nghe thấy từ nào?</p>`:ev?`<p class="muted">Nghĩa của từ này là gì?</p><div class="row"><h2 style="margin:0;cursor:pointer" data-say="${esc(w.w)}" title="Bấm để nghe 3 lần">${esc(w.w)}${w.pos?` <span class="wpos">${esc(fmtPos(w.pos))}</span>`:''}</h2><button class="sayi" data-say="${esc(w.w)}" aria-label="Nghe ${esc(w.w)}">${svgI(ACT_ICON.dict,20)}</button></div>${w.ipa?`<div class="wipa" style="margin-top:2px">${esc(w.ipa)}</div>`:''}`:`<p class="muted">Từ tiếng Anh nào có nghĩa này?</p><h2>${esc(w.vi)}</h2><p class="muted">${esc(w.pos||'')}</p>`;
-    return head+box(`<div class="q">${prompt}<div class="opts">${q.opts.map((id,j)=>{const o=wordById(id),f=G.fb;const cls=f?(id===q.id?'right':id===f.pick?'wrong':''):'';return `<button data-act="g-pick" data-o="${esc(id)}" class="${cls}" ${f?'disabled':''}>${gk()==='lis'||!ev?`<span class="mw">${'ABCD'[j]}. ${esc(o.w)}${o.pos?` <span class="wpos">${esc(fmtPos(o.pos))}</span>`:''}</span>${o.ipa?`<span class="wipa">${esc(o.ipa)}</span>`:''}`:`${'ABCD'[j]}. ${esc(o.vi)}`}</button>`}).join('')}</div>
+    return head+box(`<div class="q">${prompt}<div class="opts">${q.opts.map((id,j)=>{const o=wordById(id),f=G.fb;const cls=f?(id===q.id?'right':id===f.pick?'wrong':''):'';const wl=`<span class="mw">${'ABCD'[j]}. ${esc(o.w)}${o.pos?` <span class="wpos">${esc(fmtPos(o.pos))}</span>`:''}</span>${o.ipa?`<span class="wipa">${esc(o.ipa)}</span>`:''}`,en=gk()==='lis'||!ev;
+      /* Đã trả lời: mỗi đáp án có nút loa để nghe lại từ tiếng Anh */
+      if(f)return `<div class="opt ${cls||'off'}"><div class="ot">${en?wl:`<span class="mw">${'ABCD'[j]}. ${esc(o.vi)}</span><span class="oen">${esc(o.w)}${o.ipa?` <span class="wipa">${esc(o.ipa)}</span>`:''}</span>`}</div><button class="sayi sm" data-say="${esc(o.w)}" aria-label="Nghe ${esc(o.w)}">${svgI(ACT_ICON.dict,16)}</button></div>`;
+      return `<button data-act="g-pick" data-o="${esc(id)}">${en?wl:`${'ABCD'[j]}. ${esc(o.vi)}`}</button>`}).join('')}</div>
     ${G.fb?`<p style="margin:12px 0 0"><b>${G.fb.ok?'Chính xác!':'Chưa đúng.'}</b> ${esc(w.w)}${w.ipa?' '+esc(w.ipa):''}: ${esc(w.vi)}</p>`:''}</div>${G.fb?`<button class="pri" data-act="g-next">${G.i+1<G.total?'Câu tiếp theo':'Xem kết quả'}</button>`:''}`);
   }
   if(G.a==='match'){
