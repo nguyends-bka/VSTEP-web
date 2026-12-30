@@ -89,6 +89,7 @@ main{padding-block:28px 60px}
 .flash .w{font-size:clamp(30px,5vw,48px);font-weight:800;line-height:1.05}
 .flash .vi{font-size:22px;font-weight:600;background:var(--hl);color:#101320;padding:2px 12px;border-radius:6px}
 .flash .ex{font-size:17px;opacity:.95;max-width:44ch}
+.flash .exvi{font-size:15px;opacity:.8;max-width:44ch;margin-top:4px}
 .flash .say{background:rgba(255,255,255,.18);color:#fff}
 .flash .say::before{border-left-color:#fff}
 .grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -203,6 +204,7 @@ dialog{border:0;border-radius:18px;padding:24px;max-width:min(520px,calc(100vw -
 .sayi{min-height:40px;width:40px;padding:0;border:0;border-radius:99px;background:var(--soft);color:var(--blue);display:grid;place-items:center;flex:none}
 .wc-vi{margin:2px 0 0;font-size:17px}
 .wc-exr{display:flex;gap:8px;align-items:flex-start;justify-content:center;margin-top:4px}.sayi.sm{width:32px;min-height:32px;height:32px}
+.wc-exvi{margin:3px 0 0;font-size:14px;color:var(--ink);opacity:.8;text-align:left}.exvi-m{color:var(--ink);opacity:.85}
 .wc-ex{margin:0;color:var(--mute);font-size:14.5px;font-style:italic;text-align:left}
 .wc-exr{justify-content:flex-start;align-items:flex-start;border-top:1px solid var(--line);padding-top:10px}
 .wc-exr .sayi{margin-top:-4px}
@@ -246,6 +248,7 @@ dialog{border:0;border-radius:18px;padding:24px;max-width:min(520px,calc(100vw -
 <main class="wrap" id="main"><p class="muted">Đang tải…</p></main>
 <div class="wrap"><p class="sync muted" id="sync">Tiến độ đang lưu trên trình duyệt này.</p></div>
 <script src="vocab-data.js"></script>
+<script src="vocab-vi.js"></script>
 <script src="merge.js"></script>
 
 <script>
@@ -590,6 +593,8 @@ const daysLeft=()=>S.exam?diffDays(today(),S.exam):null;
 const minutes=d=>(S.log[d]||{}).min||0;
 const active=d=>minutes(d)>0;
 function streak(){let d=today(),n=0;if(!active(d))d=addDays(d,-1);while(active(d)&&n<999){n++;d=addDays(d,-1)}return n}
+/* Bản dịch câu ví dụ (file vocab-vi.js); từ tự thêm có thể có sẵn trường exvi */
+const EXVI=window.VSTEP_EXVI||{},exVi=x=>x&&x.ex?String(x.exvi||EXVI[x.ex]||EXVI[String(x.ex).trim()]||''):'';
 /* Bộ từ: B1, B2 (từ file vocab-data.js), cụm từ VSTEP, từ của bạn */
 const DECKS=[['b1','B1'],['b2','B2'],['vstep','Cụm từ VSTEP'],['mine','Từ của tôi']];
 const EXT=[];{const D=window.VSTEP_VOCAB;if(D)for(const lv of ['b1','b2'])if(D[lv])D[lv].words.forEach(([w,pos,ipa,vi,ex,t])=>EXT.push({id:lv.toUpperCase()+':'+w.toLowerCase(),w,pos,ipa,vi,ex,tp:D[lv].topics[t]||'',deck:lv}))}
@@ -1294,7 +1299,7 @@ function vUnit(u){
   ${(()=>{const lw=(S.lastWrong||{})[u.id],ls=wordStats(ws);return `<div class="tabs utabs" role="tablist">${[['words','Từ trong phần này ('+ws.length+')'],['last','Từ sai lần luyện trước'+(lw?' ('+lw.items.length+')':'')],['stats','Thống kê từng từ']].map(([t,n])=>`<button role="tab" aria-selected="${vTab===t}" class="${vTab===t?'cur':''}" data-act="v-tab" data-t="${t}">${n}</button>`).join('')}</div>`})()}
   ${vTab==='last'?vLast(u,h):vTab==='stats'?vStats(ws):`<div class="wcards">${ws.map(x=>`<article class="wcard${isKnown(x.id)?' kn':''}" style="--h:${h}"><div class="wc-w" data-say="${esc(x.w)}" title="Bấm để nghe 3 lần">${esc(x.w)}${x.pos?` <span class="wpos">${esc(fmtPos(x.pos))}</span>`:''}</div>
     <div class="wc-ipa">${x.ipa?`<span class="wipa">${esc(x.ipa)}</span>`:''}<button class="sayi sm" data-say="${esc(x.w)}" aria-label="Nghe ${esc(x.w)}">${svgI(ACT_ICON.dict,16)}</button></div>
-    <p class="wc-vi">${esc(x.vi)}</p>${x.ex?`<div class="wc-exr"><button class="sayi sm" data-say="${esc(x.ex)}" aria-label="Nghe câu ví dụ">${svgI(ACT_ICON.dict,16)}</button><p class="wc-ex">${esc(x.ex)}</p></div>`:''}</article>`).join('')}</div>`}${unitNav(u,true)}`;
+    <p class="wc-vi">${esc(x.vi)}</p>${x.ex?`<div class="wc-exr"><button class="sayi sm" data-say="${esc(x.ex)}" aria-label="Nghe câu ví dụ">${svgI(ACT_ICON.dict,16)}</button><div><p class="wc-ex">${esc(x.ex)}</p>${exVi(x)?`<p class="wc-exvi">${esc(exVi(x))}</p>`:''}</div></div>`:''}</article>`).join('')}</div>`}${unitNav(u,true)}`;
 }
 function vActivity(u){
   if(!G||G.u!==u.id||G.a!==vAct){G=newGame(u,vAct);if(G.a==='match')fillBoard()}
@@ -1304,12 +1309,12 @@ function vActivity(u){
   if(G.over){const nx=ACTS.find(a=>!actDone(u,a[0])&&a[0]!==G.a),wr=G.wrong.map(wordById).filter(Boolean),[hh]=tpStyle(u.tp);
     return head+`<div class="flash" style="max-width:720px"><div class="w">${G.pct}%</div><p>${G.a==='fc'?'Bạn đã xem hết thẻ của phần này.':G.a==='match'?'Ghép xong '+G.total+' cặp, sai '+G.miss+' lần.':'Đúng '+G.score+'/'+G.total+' câu.'} ${G.retry?'Đây là vòng luyện lại nên không thay đổi điểm của hoạt động.':G.a==='mix'?'Lượt Luyện tất cả không tính vào 6 hoạt động, nhưng có cập nhật thống kê từng từ.':G.pct>=80?'Hoạt động này đã xong.':'Cần từ 80% để tính là xong.'}</p></div>
     ${wr.length?`<section class="wrongs"><div class="row" style="justify-content:space-between;margin:22px 0 12px"><h3 style="margin:0">${G.a==='fc'?'Từ bạn chưa nhớ':'Từ bạn làm sai'} (${wr.length})</h3><button class="pri" data-act="g-retry">Luyện lại ${wr.length} từ này</button></div><p class="muted" style="margin:-4px 0 12px">Các từ này đã được lưu vào mục <b>Từ sai cần luyện lại</b> của phần này, bạn có thể quay lại luyện sau.</p>
-    <div class="wcards">${wr.map(x=>`<article class="wcard" style="--h:${hh}"><div class="wc-w" data-say="${esc(x.w)}" title="Bấm để nghe 3 lần">${esc(x.w)}${x.pos?` <span class="wpos">${esc(fmtPos(x.pos))}</span>`:''}</div><div class="wc-ipa">${x.ipa?`<span class="wipa">${esc(x.ipa)}</span>`:''}<button class="sayi sm" data-say="${esc(x.w)}" aria-label="Nghe ${esc(x.w)}">${svgI(ACT_ICON.dict,16)}</button></div><p class="wc-vi">${esc(x.vi)}</p>${x.ex?`<div class="wc-exr"><button class="sayi sm" data-say="${esc(x.ex)}" aria-label="Nghe câu ví dụ">${svgI(ACT_ICON.dict,16)}</button><p class="wc-ex">${esc(x.ex)}</p></div>`:''}</article>`).join('')}</div></section>`
+    <div class="wcards">${wr.map(x=>`<article class="wcard" style="--h:${hh}"><div class="wc-w" data-say="${esc(x.w)}" title="Bấm để nghe 3 lần">${esc(x.w)}${x.pos?` <span class="wpos">${esc(fmtPos(x.pos))}</span>`:''}</div><div class="wc-ipa">${x.ipa?`<span class="wipa">${esc(x.ipa)}</span>`:''}<button class="sayi sm" data-say="${esc(x.w)}" aria-label="Nghe ${esc(x.w)}">${svgI(ACT_ICON.dict,16)}</button></div><p class="wc-vi">${esc(x.vi)}</p>${x.ex?`<div class="wc-exr"><button class="sayi sm" data-say="${esc(x.ex)}" aria-label="Nghe câu ví dụ">${svgI(ACT_ICON.dict,16)}</button><div><p class="wc-ex">${esc(x.ex)}</p>${exVi(x)?`<p class="wc-exvi">${esc(exVi(x))}</p>`:''}</div></div>`:''}</article>`).join('')}</div></section>`
       :`<p class="muted" style="margin-top:14px">Bạn không sai từ nào${G.retry?' trong vòng luyện lại':''}.</p>`}
     <div class="row" style="margin-top:14px"><button data-act="g-restart">${G.retry?'Làm lại cả phần':'Làm lại'}</button>${nx?`<button class="pri" data-act="v-act" data-a="${nx[0]}">Tiếp: ${nx[2]}</button>`:''}<button data-act="v-back">Về chủ đề</button></div>`}
   const w=curWord(),box=s=>`<div style="max-width:720px">${s}</div>`;
   if(G.a==='fc')return head+box(`<div class="flash"><div class="w" data-say="${esc(w.w)}" title="Bấm để nghe 3 lần">${esc(w.w)}${w.pos?` <span class="wpos">${esc(fmtPos(w.pos))}</span>`:''}</div>${w.ipa?`<div class="wipa">${esc(w.ipa)}</div>`:''}<button class="sayi" data-say="${esc(w.w)}" aria-label="Nghe ${esc(w.w)}">${svgI(ACT_ICON.dict,22)}</button>
-    ${G.flip?`<div class="vi">${esc(w.vi)}</div>${w.ex?`<div class="ex">${esc(w.ex)}</div><button class="say" data-say="${esc(w.ex)}">Nghe câu</button>`:''}`:`<p style="opacity:.85">Đoán nghĩa trước rồi lật thẻ.</p>`}</div>
+    ${G.flip?`<div class="vi">${esc(w.vi)}</div>${w.ex?`<div class="ex">${esc(w.ex)}</div>${exVi(w)?`<div class="exvi">${esc(exVi(w))}</div>`:''}<button class="say" data-say="${esc(w.ex)}">Nghe câu</button>`:''}`:`<p style="opacity:.85">Đoán nghĩa trước rồi lật thẻ.</p>`}</div>
     ${G.flip?`<div class="grades" style="grid-template-columns:1fr 1fr"><button data-act="g-fc" data-k="0">Chưa nhớ</button><button class="pri" data-act="g-fc" data-k="1">Đã nhớ</button></div>`:`<button class="hl" data-act="g-flip" style="width:100%;margin-top:12px">Lật thẻ</button>`}
     <p class="muted">“Đã nhớ” cũng đưa từ vào lịch ôn thẻ ngắt quãng.</p>`);
   if(gk()==='mc'||gk()==='lis'){
@@ -1331,7 +1336,7 @@ function vActivity(u){
   const fin=G.fb&&(G.fb.ok||G.fb.fixed);
   return head+box(`<div class="q">${prompt}<form id="typef" class="row" style="margin-top:8px"><input id="tans" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1 1 220px" ${fin?'readonly':''} value="${fin?esc(G.fb.val):''}" ${G.fb&&!fin?'placeholder="Gõ lại cho đúng"':''}><button class="pri" type="submit">${fin?(G.i+1<G.total?'Câu tiếp theo':'Xem kết quả'):G.fb?'Kiểm tra lại':'Kiểm tra'}</button>${!G.fb?`<button type="button" data-act="g-hint">Gợi ý</button>`:fin?'':`<button type="button" data-act="g-next">Bỏ qua</button>`}</form>${hint}
   ${G.fb?`<p style="margin:12px 0 0">${G.fb.ok?`<b style="color:var(--ok)">Chính xác!</b>`:G.fb.fixed?`<b style="color:var(--ok)">Đã gõ đúng.</b> <span class="muted">Câu này vẫn tính là sai.</span>`:`<b style="color:var(--bad)">Chưa đúng${G.fb.again?` (bạn gõ “${esc(G.fb.again)}”)`:''}.</b> Hãy gõ lại cho đúng để nhớ từ, câu này vẫn tính là sai.`}</p>
-  <p style="margin:6px 0 0">Đáp án: <b>${esc(w.w)}</b>${w.pos?` <span class="wpos">${esc(fmtPos(w.pos))}</span>`:''} ${w.ipa?`<span class="wipa">${esc(w.ipa)}</span>`:''} · ${esc(w.vi)}</p>${w.ex?`<p class="muted">${esc(w.ex)}</p>`:''}`:''}</div>`);
+  <p style="margin:6px 0 0">Đáp án: <b>${esc(w.w)}</b>${w.pos?` <span class="wpos">${esc(fmtPos(w.pos))}</span>`:''} ${w.ipa?`<span class="wipa">${esc(w.ipa)}</span>`:''} · ${esc(w.vi)}</p>${w.ex?`<p class="muted">${esc(w.ex)}${exVi(w)?`<br><span class="exvi-m">${esc(exVi(w))}</span>`:''}</p>`:''}`:''}</div>`);
 }
 function gNext(){G.i++;G.fb=null;G.hint=0;if(G.i>=G.total)finish();render();playCur();const i=$('#tans');if(i)i.focus()}
 function vReview(){
@@ -1351,7 +1356,7 @@ function vReview(){
       <div class="w" data-say="${esc(w.w)}" title="Bấm để nghe 3 lần">${esc(w.w)}${w.pos?` <span class="wpos">${esc(fmtPos(w.pos))}</span>`:''}</div>
       ${w.ipa?`<div class="wipa">${esc(w.ipa)}</div>`:''}
       <button class="sayi" data-say="${esc(w.w)}" aria-label="Nghe ${esc(w.w)}">${svgI(ACT_ICON.dict,22)}</button>
-      ${flip?`<div class="vi">${esc(w.vi)}</div>${w.ex?`<div class="ex">${esc(w.ex)}</div><button class="say" data-say="${esc(w.ex)}">Nghe câu</button>`:''}`:`<p style="opacity:.85">Đoán nghĩa và tự đặt một câu trước khi lật.</p>`}
+      ${flip?`<div class="vi">${esc(w.vi)}</div>${w.ex?`<div class="ex">${esc(w.ex)}</div>${exVi(w)?`<div class="exvi">${esc(exVi(w))}</div>`:''}<button class="say" data-say="${esc(w.ex)}">Nghe câu</button>`:''}`:`<p style="opacity:.85">Đoán nghĩa và tự đặt một câu trước khi lật.</p>`}
     </div>
     ${flip?`<div class="grades"><button data-act="grade" data-g="0">Quên</button><button data-act="grade" data-g="1">Khó</button><button class="pri" data-act="grade" data-g="2">Nhớ</button><button data-act="grade" data-g="3">Dễ</button></div>`:`<div class="row" style="margin-top:12px"><button class="hl" data-act="flip" style="flex:2 1 160px">Lật thẻ</button>${isNew?`<button data-act="known" style="flex:1 1 120px" title="Bỏ qua từ đã thuộc, 30 ngày sau mới hỏi lại">Đã biết từ này</button>`:''}</div>`}`
     :`<div class="flash"><div class="w">Xong!</div><p>Bạn đã ôn hết thẻ hôm nay${S.lDeck!=='all'||S.lTp?' trong bộ đang chọn':''}.</p></div><button data-act="more-new" style="margin-top:12px">Học thêm 10 từ</button>`}
